@@ -1,4 +1,4 @@
-const CACHE='dief-reativacao-v2';
+const CACHE='dief-reativacao-v3';
 const ASSETS=['./','./index.html','./app.js','./style.css','./manifest.webmanifest','./icon.svg'];
 self.addEventListener('install',event=>{event.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',event=>{event.waitUntil(caches.keys().then(names=>Promise.all(names.filter(name=>name!==CACHE).map(name=>caches.delete(name)))).then(()=>self.clients.claim()))});
