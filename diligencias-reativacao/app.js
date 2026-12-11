@@ -20,6 +20,28 @@ const localHour=(d=new Date())=>new Intl.DateTimeFormat('pt-BR',{timeZone:'Ameri
 const brDate=x=>x&&/^\d{4}-\d{2}-\d{2}$/.test(x)?x.split('-').reverse().join('/'):x||'—';
 const fmtStamp=x=>x?new Date(x).toLocaleString('pt-BR',{timeZone:'America/Boa_Vista'}):'—';
 const fmtCNPJ=x=>{const n=onlyDigits(x);return n.length===14?n.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/,'$1.$2.$3/$4-$5'):x||'—'};
+// O celular usa apenas teclado numérico: os separadores do CNPJ são inseridos automaticamente.
+// Mantemos até 14 dígitos e preservamos a posição do cursor ao editar/colar no meio.
+function mascaraCNPJ(valor){
+ const n=onlyDigits(valor).slice(0,14);
+ return n.slice(0,2)+(n.length>2?'.'+n.slice(2,5):'')+
+  (n.length>5?'.'+n.slice(5,8):'')+(n.length>8?'/'+n.slice(8,12):'')+
+  (n.length>12?'-'+n.slice(12,14):'');
+}
+function aplicarMascaraCNPJ(el){
+ const anterior=el.value,posAntes=el.selectionStart??anterior.length;
+ const digitosAntes=onlyDigits(anterior.slice(0,posAntes)).length;
+ const formato=mascaraCNPJ(anterior);
+ if(anterior===formato)return;
+ el.value=formato;
+ if(document.activeElement!==el)return;
+ let pos=0,digitos=0;
+ if(digitosAntes){
+  pos=formato.length;
+  for(let i=0;i<formato.length;i++)if(/\d/.test(formato[i])&&++digitos===digitosAntes){pos=i+1;break}
+ }
+ try{el.setSelectionRange(pos,pos)}catch(_e){}
+}
 const MOTIVOS={gim:'Omissão de GIM — art. 124, II, d',pgdas:'Omissão de PGDAS-D — art. 124, II, d',cnpj:'Irregularidade no CNPJ/JUCERR — art. 129, V'};
 const PHYSICAL=[
  {id:'endereco',title:'Estabelecimento localizado no endereço cadastrado?',base:'Art. 124, II, b; art. 120, I'},
@@ -87,7 +109,7 @@ function companiesHTML(arr){return arr.length?arr.map(c=>{const visit=c.visits?.
 function renderNew(){$('#main').innerHTML=wrap(`<button class="back" data-route="home">← Voltar aos processos</button><div class="hero"><div><div class="eyebrow">Cadastro</div><h1>Nova empresa</h1><p class="subtitle">Identifique a empresa e o processo SEI antes da visita.</p></div></div>
  <form id="newForm" class="panel stack">
  <div class="grid2"><div class="field"><label>Razão social *</label><input name="razao" maxlength="180" required placeholder="Nome empresarial"></div><div class="field"><label>Nome fantasia</label><input name="fantasia" maxlength="130"></div></div>
- <div class="grid2"><div class="field"><label>CNPJ *</label><input name="cnpj" inputmode="numeric" maxlength="18" required placeholder="00.000.000/0000-00"></div><div class="field"><label>Inscrição estadual</label><input name="ie" maxlength="30" placeholder="24.000000-0"></div></div>
+ <div class="grid2"><div class="field"><label>CNPJ *</label><input name="cnpj" inputmode="numeric" autocomplete="off" maxlength="18" required placeholder="00.000.000/0000-00"></div><div class="field"><label>Inscrição estadual</label><input name="ie" maxlength="30" placeholder="24.000000-0"></div></div>
  <div class="grid2"><div class="field"><label>Processo SEI</label><input name="sei" maxlength="60" placeholder="Número do processo"></div><div class="field"><label>CNAE principal</label><input name="cnae" maxlength="120" placeholder="Código e atividade"></div></div>
  <div class="field"><label>Hipótese de origem *</label><select name="motivo" required><option value="">Selecione o motivo</option>${Object.entries(MOTIVOS).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join('')}</select></div>
  <div class="grid2"><div class="field"><label>Município</label><input name="municipio" value="Boa Vista" maxlength="80"></div><div class="field"><label>CEP</label><input name="cep" inputmode="numeric" maxlength="10"></div></div>
@@ -110,7 +132,7 @@ function textarea(label,key,value,rows=3){return `<div class="field"><label>${es
 function select(label,key,value,choices){return `<div class="field"><label>${esc(label)}</label><select data-field="${attr(key)}">${choices.map(([v,t])=>`<option value="${attr(v)}" ${String(value)===String(v)?'selected':''}>${esc(t)}</option>`).join('')}</select></div>`}
 function renderTab(c,v){switch(activeTab){case 'cadastro':return cadastroTab(c);case 'diligencia':return visitaTab(c,v);case 'fiscal':return fiscalTab(c);case 'parecer':return parecerTab(c);case 'relatorio':return relatorioTab(c,v);default:return cadastroTab(c)}}
 function cadastroTab(c){return `<section class="panel stack"><div class="section-top"><h2>Identificação e enquadramento</h2><span class="pill">SEI → DIEF → ARBV</span></div>
- <div class="grid2">${input('Razão social','razao',c.razao)}${input('Nome fantasia','fantasia',c.fantasia)}${input('CNPJ','cnpj',fmtCNPJ(c.cnpj),'inputmode="numeric"')}${input('Inscrição estadual','ie',c.ie)}</div>
+ <div class="grid2">${input('Razão social','razao',c.razao)}${input('Nome fantasia','fantasia',c.fantasia)}${input('CNPJ','cnpj',fmtCNPJ(c.cnpj),'inputmode="numeric" maxlength="18"')}${input('Inscrição estadual','ie',c.ie)}</div>
  <div class="grid2">${input('Processo SEI','sei',c.sei)}${input('CNAE principal','cnae',c.cnae)}</div>
  ${select('Motivo que originou a suspensão/baixa','motivo',c.motivo,Object.entries(MOTIVOS))}
  <div class="grid2">${input('Município','municipio',c.municipio)}${input('CEP','cep',c.cep)}${input('Logradouro','logradouro',c.logradouro)}${input('Número','numero',c.numero)}${input('Bairro','bairro',c.bairro)}${input('Complemento','complemento',c.complemento)}</div>
@@ -227,6 +249,7 @@ function handleClick(e){const action=e.target.closest('[data-action]');if(action
  const check=e.target.closest('[data-check]');if(check){const [where,key]=check.dataset.check.split(':');chooseCheck(where,key,check.dataset.status);return}
  const photo=e.target.closest('[data-remove-photo]');if(photo){const c=getCompany(),v=getVisit(c);if(confirm('Excluir esta fotografia?')){v.photos=v.photos.filter(x=>x.id!==photo.dataset.removePhoto);scheduleSave();renderDetail()}return}}
 function handleInput(e){const el=e.target;
+ if(el.name==='cnpj'||el.dataset.field==='cnpj')aplicarMascaraCNPJ(el);
  if(el.id==='searchCases'){searchText=el.value;$('#companyList').innerHTML=companiesHTML(state.companies.filter(x=>[x.razao,x.fantasia,x.cnpj,x.ie,x.sei].some(v=>String(v||'').toLowerCase().includes(searchText.toLowerCase()))).sort((a,b)=>b.updatedAt.localeCompare(a.updatedAt)));return}
  if(el.dataset.field){updateModel(el.dataset.field,el.value);return}
  if(el.dataset.note){const [where,key]=el.dataset.note.split(':'),c=getCompany(),obj=where==='fiscal'?c?.fiscal:getVisit(c);if(obj){obj.notes[key]=el.value;scheduleSave()}return}
