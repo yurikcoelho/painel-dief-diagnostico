@@ -9,12 +9,12 @@ Aplicativo móvel de apoio à instrução de pedidos de reativação de inscriç
 - Conferência manual de GIM, PGDAS-D, EFD, DSOT, desembaraço, CNPJ/JUCERR, FAC e art. 120;
 - Proposta fundamentada de manifestação, sem decisão ou deferimento automático;
 - Relatório imprimível via navegador (Salvar como PDF);
-- Cofre local cifrado AES-256-GCM, senha derivada por PBKDF2, backup cifrado e operação offline da interface.
+- Armazenamento local no navegador sem senha, backup JSON e operação offline da interface.
 
 ## Proteção de dados
 - Vercel hospeda **apenas código estático**. Não há backend, conta de usuários, integração com SIAT/DSOT ou armazenamento remoto de fotos/processos.
-- Cada dispositivo mantém seu próprio cofre no IndexedDB, com senha local. Não existe recuperação de senha ou sincronização entre aparelhos. Ao limpar dados do navegador, registros podem desaparecer.
-- Mesmo com criptografia local, **não utilizar com dados fiscais sigilosos ou fotos de diligências reais sem autorização para essa forma de custódia**. Trata-se de protótipo experimental.
+- Cada dispositivo mantém suas próprias fichas no IndexedDB, sem login ou senha. Os dados não são cifrados pelo aplicativo; backups JSON são legíveis. Ao limpar os dados do navegador, os registros podem desaparecer. Não existe sincronização entre aparelhos.
+- **Não utilizar com dados fiscais sigilosos ou fotos de diligências reais sem autorização para essa forma de custódia**. Trata-se de protótipo experimental.
 - Para uso multiusuário real, migrar a dados/infraestrutura autorizados, autenticação individual, trilha de auditoria e backups institucionais.
 
 ## Fontes jurídicas
