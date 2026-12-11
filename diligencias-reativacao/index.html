@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#102a3d">
+  <meta name="description" content="Checklist de diligência física e fiscal para instrução de reativação de inscrição estadual. Protótipo independente, com dados cifrados localmente.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <link rel="stylesheet" href="style.css">
+  <title>Diligências · Reativação DIEF</title>
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <header class="topbar">
+      <div class="brand-symbol" aria-hidden="true"><span>R</span><small>RR</small></div>
+      <div class="brand-text"><strong>Diligências</strong><span>REATIVAÇÃO DE INSCRIÇÃO ESTADUAL</span></div>
+      <button id="lockBtn" class="top-icon" type="button" title="Bloquear cofre local" aria-label="Bloquear cofre local" hidden>↪</button>
+    </header>
+    <main id="main" tabindex="-1"></main>
+    <nav id="bottomNav" class="bottom-nav" aria-label="Navegação principal" hidden>
+      <button type="button" class="nav-item active" data-route="home"><span class="nav-glyph">▦</span><span>Processos</span></button>
+      <button type="button" class="nav-item" data-route="new"><span class="nav-glyph">＋</span><span>Nova ficha</span></button>
+      <button type="button" class="nav-item" data-route="settings"><span class="nav-glyph">⚙</span><span>Segurança</span></button>
+    </nav>
+  </div>
+  <section id="printArea" aria-label="Relatório para impressão"></section>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="app.js" defer></script>
+</body>
+</html>
