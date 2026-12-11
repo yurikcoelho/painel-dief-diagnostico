@@ -4,7 +4,7 @@
  * Não substitui gestão institucional de sigilo fiscal, custódia ou autorização de uso.
  */
 'use strict';
-const VERSION='1.1.0';
+const VERSION='1.1.1';
 const LS_DB='dief-reativacao-v2';
 const DB_STORE='kv';
 const DATA_KEY='fichas';
